@@ -1,4 +1,5 @@
-Release v1.4.12（versionCode 43）
+## v1.4.12
+versionCode 43
 
 ⚠ AI-generated module / 本模块由 AI 生成，代码未经人工长期审计，请自行评估风险。
 
