@@ -1,33 +1,29 @@
-Release v1.4.11（versionCode 42）
+Release v1.4.12（versionCode 43）
 
 ⚠ AI-generated module / 本模块由 AI 生成，代码未经人工长期审计，请自行评估风险。
 
 ## 更新内容 / What's new
 
-- ⚠ 本版起改用新的签名证书（旧密钥在本地数据事故中丢失、无法恢复）：从 v1.4.9 及更早版本
-  **必须先卸载旧模块再安装本版**，直接覆盖会被系统拒绝；卸载会连勾选状态一起清掉，
-  装好后重新设置一次。
-  New signing certificate from this version (the old key was lost and is unrecoverable):
-  uninstall v1.4.9 or earlier before installing — an in-place update will be rejected.
-  Switch states are cleared with the old app, so set them again after installing.
-- 适配荣耀应用市场 16.1.10.301：修升级后回潮的开屏广告与搜索框滚动热词，并接住新增的
-  「把应用更新卡片添加至桌面」弹窗。开屏回潮的直接原因是参数表漂移——数据入口方法多了
-  一个协程续传参数（3 参 → 5 参）、缓存类整体改名，按参数个数过滤的旧钩子在新版永不命中；
-  已按新签名重挂，老版本市场的钩子保留。
-  Adapted to Honor App Market 16.1.10.301: fixes the returning splash ads and rolling
-  hot-words, and blocks the new "add the update widget to desktop" dialog. The splash
-  regression was parameter drift — the data entry gained a coroutine parameter (3 → 5) and
-  the cached-splash class was renamed, so the argc-filtered hooks never matched.
-- 挂钩落空不再静默：目标方法在本版市场不存在时，日志直接输出 `MISSING 类名#方法名`，
-  过滤 `HonorMarketTamer` 就能看出是哪个锚点掉了（此前漂移仍会显示"已装配"）。
-  A hook matching nothing now logs `MISSING class#method` instead of reporting "armed"
-  while the ad keeps showing.
+- 适配荣耀应用市场 16.1.12.303：全部钩子按新版 APK 逐项复核，漂移的重新挂载，旧锚点
+  保留兼容老版本市场。变化集中在「我的」/搜索发现页/详情页推荐流、首页搜索框滚动热词、
+  运营与桌面卡片弹窗、顶部推送和配置中继。
+  Adapted to Honor App Market 16.1.12.303: every hook re-checked against the new APK,
+  drifted anchors re-attached, legacy anchors kept for older market versions.
+- 个性化广告弹窗：市场删除了旧弹窗类，模块改在 UMP 决策入口拦截，同意弹窗不再出现。
+  Personalized-ads dialog: the market removed the old class; the module now blocks at the
+  UMP decision entry so the consent dialog no longer shows.
+- 与 v1.4.11 同签名，可直接覆盖安装。
+  Same signing key as v1.4.11 — install over it directly.
 
 ## 本版取证范围 / What this version is verified for
 
-- 搜索框滚动热词：开/关双向真机坐实。
-- 开屏广告、小组件弹窗：钩子装配已确认，**实际命中未取证**——验证期间服务端未下发开屏素材、
-  设备也没有可更新应用（弹窗没有触发条件）。遇到这两项仍出现，请带着 LSPosed 日志反馈。
-  Rolling hot-words verified both ways on device. Splash and the widget dialog are confirmed
-  armed only — their live hits could not be captured (no splash material served, no app was
-  updatable). If either still shows, please report with your LSPosed log.
+- 真机（LDY-AN00，市场 16.1.12.303）逐项驱动：滚动热词开/关双向、我的/搜索/详情页
+  推荐流、搜索首位广告展位、个性化广告弹窗、设置页开关写入与实时生效，均有命中日志。
+- 运营活动弹窗、桌面卡片弹窗、推送横幅本次未触发（服务端未推 / 设备无待更新应用），
+  只确认钩子已装配；开屏广告未下发素材。若仍出现，请带 LSPosed 日志（过滤
+  `HonorMarketTamer`）反馈。
+  Verified on a real device with hit logs: rolling hot-words both ways, mine/search/detail
+  feeds, the first search-result ad booth, the personalized-ads dialog and the settings
+  write→live chain. Promo dialog, widget dialog and push banner were not triggered this
+  round (no server push / no updatable apps); their hooks are armed only. Report with your
+  LSPosed log if any still appear.
